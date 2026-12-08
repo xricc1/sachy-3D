@@ -11,7 +11,7 @@
    IDEA: turnajový zápis partie – fáze jako „tahy“, kontroly jako značky ◆ mezi nimi
    PICTURE: velký pruh postupu po fázích nahoře, pod ním tabule fází s kartami úkolů
    COLOUR and TYPE: břidlice #14181d, javor #e8cf9f, signální červená #e4572e (stejné jako hra); Archivo
-   LAYOUT: souhrn + pruh, legenda modelů, fáze v mřížce, tvoje úkoly, poznámky; pod 600 px vše pod sebou */
+   LAYOUT: souhrn + pruh, legenda modelů, fáze v mřížce, moje úkoly, poznámky; pod 600 px vše pod sebou */
 :root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#14181d);--panel:light-dark(#ffffff,#1d232b);--line:light-dark(#ddd6c8,#2c343e);--ink:light-dark(#1d1a16,#f3f1ec);--mute:light-dark(#6b6459,#9aa3ad);--acc:#e4572e;--maple:light-dark(#a77b45,#e8cf9f);--good:light-dark(#2f8a66,#5cc8a0);--run:light-dark(#b8860b,#f2c14e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -28,6 +28,10 @@ small,.mute{color:var(--mute)}
 <style>
 .top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:end}
 .lead{font-size:18px;color:var(--mute);margin:12px 0 0;max-width:60ch}
+.links{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.lk{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:22px;font-weight:600;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--panel)}
+.lk.main{background:var(--acc);border-color:var(--acc);color:#fff}
+.lk:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .big{display:flex;gap:26px;flex-wrap:wrap;margin-top:18px}
 .big div b{display:block;font:800 clamp(34px,5vw,48px)/1 Archivo}
 .big div span{font-size:14px;color:var(--mute)}
@@ -47,8 +51,9 @@ small,.mute{color:var(--mute)}
   <div class="top">
     <div>
       <small>Nematuritní projekt z IT · digitální verze deskové hry</small>
-      <h1>Šachy 3D: hra už funguje, teď je na řadě grafika</h1>
-      <p class="lead">Pravidla a tři boti jsou hotoví. Hlavní práce teď je, aby hra vypadala hezky. Plán se mění podle stavu projektu: po každém kroku ho AI aktualizuje a ty můžeš kliknutím na úkol měnit jeho stav.</p>
+      <h1>Šachy 3D: hra je hratelná a má novou grafiku, teď doladění a odevzdání</h1>
+      <p class="lead">Digitální verze deskové hry: šachy ve 3D se třemi boty. Pravidla, boti, grafika, zvuky i menu jsou hotové. Plán se průběžně mění podle stavu projektu – po každém kroku ho AI aktualizuje.</p>
+      <div class="links"><a class="lk main" href="https://xricc1.github.io/sachy-3d/">Hrát hru</a><a class="lk" href="https://github.com/xricc1/sachy-3d">Kód na GitHubu</a></div>
       <div class="big" id="big"></div>
     </div>
     <div>
@@ -89,7 +94,7 @@ small,.mute{color:var(--mute)}
 .col.now{border-color:var(--acc)}
 .col h3{margin:0;font-size:18px}
 .col .sub{font-size:14px;color:var(--mute);margin:2px 0 10px}
-.task{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:light-dark(#faf8f3,#171c22);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px;padding:9px 11px;margin-top:8px;cursor:pointer}
+.task{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:default;background:light-dark(#faf8f3,#171c22);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px;padding:9px 11px;margin-top:8px}
 .task.done{border-left-color:var(--good)}.task.run{border-left-color:var(--run)}.task.wait{border-left-color:var(--line)}
 .task.ck{background:light-dark(#fdeee8,#2a1f1d);border-style:dashed;border-left-style:solid;border-left-color:var(--acc)}
 .task .tt{font-weight:600;font-size:15px;line-height:1.35}
@@ -106,7 +111,7 @@ small,.mute{color:var(--mute)}
     <button data-f="all" class="on">Vše</button><button data-f="ty">Jen moje úkoly</button><button data-f="open">Nehotové</button><button data-f="ck">Kontroly a plány</button>
   </div>
   <div class="board" id="board"></div>
-  <p class="mute" style="font-size:14px;margin-top:12px">Kliknutím na úkol změníš jeho stav (čeká → probíhá → hotovo). Tvoje změny se ukládají jen v tomto prohlížeči; stav, který vidí všichni, aktualizuje AI po každém kroku.</p>
+  <p class="mute" style="font-size:14px;margin-top:12px">Barevný pruh vlevo u úkolu: zelená = hotovo, žlutá = probíhá, šedá = čeká. Čárkované karty ◆ jsou kontroly a nové plány.</p>
 </section>
 
 <style>
@@ -118,20 +123,20 @@ small,.mute{color:var(--mute)}
 </style>
 <section class="band" style="padding-top:0">
   <div class="two">
-    <div class="list"><h2>Tvoje úkoly</h2><ol id="mine"></ol></div>
+    <div class="list"><h2>Moje úkoly</h2><ol id="mine"></ol></div>
     <div class="list"><h2>Jak se pracuje</h2><ul>
-      <li>Po každé fázi je <b>kontrola</b>: zahraješ si, uděláš screenshoty a napíšeš, co se ti nelíbí.</li>
+      <li>Po každé fázi je <b>kontrola</b>: hru si zahraju, udělám screenshoty a sepíšu, co je potřeba opravit.</li>
       <li>Po kontrole Opus udělá <b>nový podrobný plán</b> další fáze a rozdělí ji na menší úkoly.</li>
       <li>Úkoly podle hotového plánu může dělat slabší model nebo pod-agent; Opus jeho práci zkontroluje.</li>
       <li>Hlavní zaměření je grafika. Pravidla a boti se mění jen při nalezené chybě.</li>
-      <li>Zvuky a hudbu generuješ ty (ElevenLabs, SUNO zdarma); AI napíše prompty a zapojí je do hry.</li>
+      <li>Zvuky jsou z mé vlastní knihovny zvuků a z nástroje Earshot; hudbu vygeneruji v SUNO, AI ji zapojí do hry.</li>
     </ul></div>
   </div>
 </section>
 
 <script>
 {
-const UPDATED = '7. 12. 2026';
+const UPDATED = '8. 12. 2026';
 const PH = [
   { n: 'Příprava', d: 'Zadání, výběr hry, technologie', t: [
     ['Vybrat deskovou hru a zaměření (šachy, 3 boti, grafika)', 'ty', 'done'],
@@ -146,7 +151,7 @@ const PH = [
     ['◆ Kontrola 1: zahrát aspoň 1 partii s každým botem a zapsat chyby', 'ty', 'wait', 'ck'],
     ['◆ Nový podrobný plán grafiky (tento plán)', 'opus', 'done', 'ck'],
   ]},
-  { n: 'Grafika', d: 'Hlavní zaměření projektu', now: true, t: [
+  { n: 'Grafika', d: 'Hlavní zaměření projektu', t: [
     ['Prostředí a světlo: odrazy, lampa, místnost, prach ve světle', 'opus', 'done'],
     ['Materiály: lakované figury, deska s leskem a intarzií', 'sonnet', 'done'],
     ['Hladší modely figur, lepší kůň', 'opus', 'done'],
@@ -157,29 +162,30 @@ const PH = [
     ['Test výkonu na slabém PC a mobilu (hra si sama sníží kvalitu, když je pomalá)', 'haiku', 'run'],
     ['◆ Kontrola 2: screenshoty z PC i mobilu, vybrat oblíbený motiv', 'ty', 'wait', 'ck'],
   ]},
-  { n: 'Zvuk a doladění', d: 'Atmosféra a vyvážení', t: [
-    ['Výběr zvuků z tvé složky SFX + dřevěné ťuknutí figur (Earshot)', 'sonnet', 'done'],
+  { n: 'Zvuk a doladění', d: 'Atmosféra a vyvážení', now: true, t: [
+    ['Výběr zvuků z mé knihovny SFX + dřevěné ťuknutí figur (Earshot)', 'sonnet', 'done'],
     ['Prompt pro hudbu do SUNO', 'haiku', 'wait'],
     ['Vygenerovat hudbu v SUNO (zvuky už jsou hotové)', 'ty', 'wait'],
     ['Zapojit zvuky do hry: tah, braní, rošáda, šach, mat, výhra, s vypínačem', 'sonnet', 'done'],
     ['Zapojit hudbu do hry', 'sonnet', 'wait'],
     ['Úvodní obrazovka a menu ve stejném stylu jako deska (lobby nad otáčející se deskou)', 'sonnet', 'done'],
     ['Oprava tmavých okrajů na figurách (vlastní stín)', 'opus', 'done'],
-    ['Doladit sílu botů podle tvých partií', 'opus', 'wait'],
+    ['Doladit sílu botů podle mých partií', 'opus', 'wait'],
     ['◆ Kontrola 3 a nový plán podle zbylého času', 'opus', 'wait', 'ck'],
   ]},
   { n: 'Odevzdání', d: 'GitHub, video, screen plánu', t: [
     ['Screen tohoto plánu do odevzdání', 'ty', 'wait'],
     ['Repozitář na GitHubu a GitHub Pages', 'ty', 'done'],
+    ['Pull request s novým lobby a opravou figur (sloučený)', 'opus', 'done'],
     ['Video max 1 min s komentářem, co se povedlo', 'ty', 'wait'],
     ['◆ Závěrečná kontrola chyb nezávislým agentem', 'opus', 'wait', 'ck'],
   ]},
 ];
-const WHO = { opus: ['Opus', 't-opus'], sonnet: ['Sonnet', 't-sonnet'], haiku: ['Haiku', 't-haiku'], ty: ['Ty', 't-ty'] };
+const WHO = { opus: ['Opus', 't-opus'], sonnet: ['Sonnet', 't-sonnet'], haiku: ['Haiku', 't-haiku'], ty: ['Já', 't-ty'] };
 const STL = { done: '✓ hotovo', run: '● probíhá', wait: '○ čeká' };
 const NEXT = { wait: 'run', run: 'done', done: 'wait' };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-let local = {}; try { local = JSON.parse(localStorage.getItem('sachy-plan') || '{}'); } catch (e) {}
+const local = {};
 const key = (p, k) => p + '-' + k;
 const st = (p, k) => local[key(p, k)] || PH[p].t[k][2];
 let filter = 'all';
@@ -195,23 +201,16 @@ function render() {
       const s = st(p, k), [name, cls] = WHO[t[1]], ck = t[3] === 'ck';
       if (t[1] === 'ty') { mine.push(`<li${s === 'done' ? ' class="mute" style="text-decoration:line-through"' : ''}>${esc(t[0].replace('◆ ', ''))} <small>(${esc(ph.n)})</small></li>`); if (s !== 'done') mineOpen++; }
       const hide = (filter === 'ty' && t[1] !== 'ty') || (filter === 'open' && s === 'done') || (filter === 'ck' && !ck);
-      return `<button class="task ${s}${ck ? ' ck' : ''}${hide ? ' hidden' : ''}" data-p="${p}" data-k="${k}" aria-label="${esc(t[0])}, ${STL[s]}"><div class="tt">${esc(t[0])}</div><div class="meta"><span class="tag ${cls}">${name}</span><span class="st ${s}">${STL[s]}</span></div></button>`;
+      return `<div class="task ${s}${ck ? ' ck' : ''}${hide ? ' hidden' : ''}"><div class="tt">${esc(t[0])}</div><div class="meta"><span class="tag ${cls}">${name}</span><span class="st ${s}">${STL[s]}</span></div></div>`;
     }).join('');
     board.push(`<div class="col${ph.now ? ' now' : ''}"><h3>${p + 1}. ${esc(ph.n)}${ph.now ? ' <span class="tag t-opus">teď</span>' : ''}</h3><div class="sub">${esc(ph.d)}</div>${cards}</div>`);
   });
   document.getElementById('road').innerHTML = road.join('');
   document.getElementById('board').innerHTML = board.join('');
   document.getElementById('mine').innerHTML = mine.join('');
-  document.getElementById('big').innerHTML = `<div><b>${Math.round(done / all * 100)} %</b><span>hotovo celkem</span></div><div><b>${done}/${all}</b><span>úkolů</span></div><div><b>${mineOpen}</b><span>čeká na tebe</span></div>`;
-  document.getElementById('upd').textContent = 'Naposledy aktualizováno: ' + UPDATED + (Object.keys(local).length ? ' · máš vlastní změny stavu' : '');
+  document.getElementById('big').innerHTML = `<div><b>${Math.round(done / all * 100)} %</b><span>hotovo celkem</span></div><div><b>${done}/${all}</b><span>úkolů</span></div><div><b>${mineOpen}</b><span>čeká na mě</span></div>`;
+  document.getElementById('upd').textContent = 'Naposledy aktualizováno: ' + UPDATED + '';
 }
-document.getElementById('board').addEventListener('click', e => {
-  const b = e.target.closest('.task'); if (!b) return;
-  const p = +b.dataset.p, k = +b.dataset.k, s = NEXT[st(p, k)];
-  if (s === PH[p].t[k][2]) delete local[key(p, k)]; else local[key(p, k)] = s;
-  try { localStorage.setItem('sachy-plan', JSON.stringify(local)); } catch (e) {}
-  render();
-});
 document.getElementById('filters').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   filter = b.dataset.f; document.querySelectorAll('#filters button').forEach(x => x.classList.toggle('on', x === b)); render();
