@@ -54,6 +54,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 button.primary{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 88%,#fff),var(--acc));color:var(--accInk);border-color:transparent;box-shadow:0 6px 20px -8px var(--glow)}
 button.primary:hover{box-shadow:0 8px 28px -6px var(--glow);transform:translateY(-1px)}
 button[disabled]{opacity:.4;cursor:not-allowed}
+#panel .btns #bNew{grid-column:1/-1}
 
 /* překryvy: lobby, konec hry, proměna */
 .overlay{position:fixed;inset:0;display:none;z-index:10;padding:clamp(12px,3vw,40px);background:radial-gradient(ellipse at 70% 50%,rgba(8,10,14,.1),rgba(8,10,14,.78) 70%);overflow:auto}
@@ -109,7 +110,8 @@ button[disabled]{opacity:.4;cursor:not-allowed}
   #panel h1{display:none}
   #status{font-size:20px}
   #moves{min-height:40px}
-  .btns{grid-template-columns:repeat(3,1fr)}
+  .btns{grid-template-columns:repeat(4,1fr)}
+  #panel .btns #bNew{grid-column:span 1}
   .btns button{min-height:36px;font-size:13px;padding:8px 4px}
   #toastHint{left:50%}
   #menu{place-items:start center}
@@ -145,6 +147,7 @@ button[disabled]{opacity:.4;cursor:not-allowed}
     <button id="bFlip">Otočit desku</button>
     <button id="bTheme">Vzhled</button>
     <button id="bSound">Zvuk: zap</button>
+    <button id="bMusic">Hudba: zap</button>
     <button id="bNew" class="primary">Nová hra</button>
   </div>
 </aside>
@@ -1011,6 +1014,20 @@ function sound(type) {
 function setMuted(m) { muted = m; try { localStorage.setItem('sachy3d.mute', m ? '1' : '0'); } catch (e) {} if (master) master.gain.value = m ? 0 : .8; const b = document.getElementById('bSound'); if (b) b.textContent = m ? 'Zvuk: vyp' : 'Zvuk: zap'; }
 addEventListener('pointerdown', audioInit, { capture: true });
 addEventListener('keydown', audioInit, { capture: true });
+// hudba na pozadí: soubor music.mp3 vedle index.html (vygenerovaná v SUNO); když chybí, hra jede bez ní
+const music = new Audio('music.mp3');
+music.loop = true; music.preload = 'metadata'; music.volume = 0;
+let musicOn = true, musicOk = true, musicTarget = .32;
+try { musicOn = localStorage.getItem('sachy3d.music') !== '0'; } catch (e) {}
+music.addEventListener('error', () => { musicOk = false; const b = document.getElementById('bMusic'); if (b) b.style.display = 'none'; });
+function musicTick(dt) {                       // plynulé zesílení / zeslabení
+  const goal = musicOn && !muted ? musicTarget : 0;
+  music.volume = Math.max(0, Math.min(1, music.volume + Math.sign(goal - music.volume) * Math.min(Math.abs(goal - music.volume), dt * .25)));
+  if (goal === 0 && music.volume === 0 && !music.paused) music.pause();
+}
+function musicStart() { if (!musicOk || !musicOn || muted) return; music.play().catch(() => {}); }
+function setMusic(on) { musicOn = on; try { localStorage.setItem('sachy3d.music', on ? '1' : '0'); } catch (e) {} if (on) musicStart(); const b = document.getElementById('bMusic'); if (b) b.textContent = on ? 'Hudba: zap' : 'Hudba: vyp'; }
+addEventListener('pointerdown', musicStart, { capture: true });
 
 
 // ======================================================================
@@ -1192,9 +1209,11 @@ $('bHint').onclick = () => {
   askEngine('hint', res => { if (!res || isBotTurn()) return; hintMove = res.move; renderHL(); toast('Nápověda: ' + E.san(res.move)); play('hint'); setTimeout(() => { if (hintMove === res.move) { hintMove = 0; renderHL(); } }, 4000); });
 };
 document.querySelectorAll('#themes button').forEach(b => b.onclick = () => { applyTheme(b.dataset.t); play('theme'); });
-$('bSound').onclick = () => { setMuted(!muted); if (!muted) play('ui'); };
+$('bSound').onclick = () => { setMuted(!muted); if (!muted) { play('ui'); musicStart(); } };
+$('bMusic').onclick = () => setMusic(!musicOn);
+setMusic(musicOn);
 setMuted(muted);
-document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.id !== 'bSound' && b.id !== 'bTheme' && !b.closest('#themes')) play('ui'); });
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.id !== 'bSound' && b.id !== 'bMusic' && b.id !== 'bTheme' && !b.closest('#themes')) play('ui'); });
 $('bTheme').onclick = () => { play('theme'); const k = Object.keys(THEMES); applyTheme(k[(k.indexOf(themeName) + 1) % k.length]); toast('Vzhled: ' + THEMES[themeName].name); };
 $('bFlip').onclick = () => { flipped = !flipped; azTarget += Math.PI; renderPanel(); };
 $('bNew').onclick = () => { $('end').classList.remove('on'); $('menu').classList.add('on'); };
@@ -1249,7 +1268,7 @@ function loop() {
   const narrow = camera.aspect < .9, r = radCur * (narrow ? 1.45 : 1);
   camera.position.set(Math.sin(az) * Math.cos(elCur) * r, Math.sin(elCur) * r, Math.cos(az) * Math.cos(elCur) * r);
   camera.lookAt(0, -.3, 0);
-  tickAnims(dt); tickConfetti(dt);
+  tickAnims(dt); tickConfetti(dt); musicTick(raw);
   // vybraná figura se zvedne a lehce vznáší
   if (!busy && !anims.length) for (const sq in pieceMeshes) { const g = pieceMeshes[sq], up = +sq === selected; const ty = up ? .24 + Math.sin(t * 3) * .03 : 0; g.position.y += (ty - g.position.y) * Math.min(1, dt * 10); }
   for (const m of pulsing) m.scale.setScalar(1 + Math.sin(t * 5 + m.userData.ph) * .12);

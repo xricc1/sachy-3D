@@ -136,7 +136,7 @@ small,.mute{color:var(--mute)}
 
 <script>
 {
-const UPDATED = '8. 12. 2026';
+const UPDATED = '15. 12. 2026';
 const PH = [
   { n: 'Příprava', d: 'Zadání, výběr hry, technologie', t: [
     ['Vybrat deskovou hru a zaměření (šachy, 3 boti, grafika)', 'ty', 'done'],
@@ -164,12 +164,13 @@ const PH = [
   ]},
   { n: 'Zvuk a doladění', d: 'Atmosféra a vyvážení', now: true, t: [
     ['Výběr zvuků z mé knihovny SFX + dřevěné ťuknutí figur (Earshot)', 'sonnet', 'done'],
-    ['Prompt pro hudbu do SUNO', 'haiku', 'wait'],
+    ['Prompt pro hudbu do SUNO', 'haiku', 'done'],
     ['Vygenerovat hudbu v SUNO (zvuky už jsou hotové)', 'ty', 'wait'],
     ['Zapojit zvuky do hry: tah, braní, rošáda, šach, mat, výhra, s vypínačem', 'sonnet', 'done'],
-    ['Zapojit hudbu do hry', 'sonnet', 'wait'],
+    ['Zapojit hudbu do hry (přehrávač s vypínačem hotový, čeká na soubor music.mp3)', 'sonnet', 'run'],
     ['Úvodní obrazovka a menu ve stejném stylu jako deska (lobby nad otáčející se deskou)', 'sonnet', 'done'],
     ['Oprava tmavých okrajů na figurách (vlastní stín)', 'opus', 'done'],
+    ['Ověřit sílu botů samohraním: střední – lehký 10:0, těžký – střední 6:0', 'opus', 'done'],
     ['Doladit sílu botů podle mých partií', 'opus', 'wait'],
     ['◆ Kontrola 3 a nový plán podle zbylého času', 'opus', 'wait', 'ck'],
   ]},
