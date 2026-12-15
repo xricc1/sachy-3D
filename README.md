@@ -22,5 +22,6 @@
 - Šachový engine napsaný v JavaScriptu (deska 0x88, alfa-beta prohledávání, transpoziční tabulka).
 - Vytvořeno s pomocí AI (Claude).
 
-## Zvuky
+## Zvuky a hudba
 Část zvuků je z vlastní knihovny autora (Pixabay), dřevěné ťuknutí figur je vygenerované nástrojem Earshot.
+Hudba na pozadí (`music.mp3`, chill lo-fi s houslemi a klavírem) je vygenerovaná v ElevenLabs Music a upravená na plynulou smyčku.
